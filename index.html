@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BehaviorBridge — Behavior Intervention Planner</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ─── HEADER ─── -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="logo">
+        <span class="logo-icon">🌉</span>
+        <span>Behavior<strong>Bridge</strong></span>
+      </h1>
+      <p class="tagline">Evidence-based behavior intervention planning for educators</p>
+      <nav class="header-nav">
+        <button class="nav-btn active" data-nav="planner" onclick="app.showSection('planner')">
+          Intervention Planner
+        </button>
+        <button class="nav-btn" data-nav="bank" onclick="app.showSection('bank')">
+          Intervention Bank
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main-content">
+
+    <!-- ════════════════════════════════════════ -->
+    <!-- SECTION: PLANNER                        -->
+    <!-- ════════════════════════════════════════ -->
+    <section id="section-planner" class="section active">
+
+      <!-- Step indicator -->
+      <div class="step-indicator">
+        <div class="step active" data-step="1"><span class="step-num">1</span> <span class="step-label">Student Info</span></div>
+        <div class="step-divider"></div>
+        <div class="step" data-step="2"><span class="step-num">2</span> <span class="step-label">Behavior</span></div>
+        <div class="step-divider"></div>
+        <div class="step" data-step="3"><span class="step-num">3</span> <span class="step-label">Function</span></div>
+        <div class="step-divider"></div>
+        <div class="step" data-step="4"><span class="step-num">4</span> <span class="step-label">Plan</span></div>
+      </div>
+
+      <!-- Quick Mode Banner -->
+      <div class="quick-mode-banner">
+        <button class="quick-mode-toggle" onclick="app.toggleQuickMode()">
+          <span class="quick-icon">⚡</span> Quick Mode — Skip to a common scenario
+        </button>
+        <div id="quick-mode-panel" class="quick-mode-panel hidden">
+          <p class="quick-mode-desc">Select a pre-built scenario to jump straight to the intervention plan:</p>
+          <div id="quick-presets" class="quick-presets"></div>
+          <button class="btn btn-text" onclick="app.toggleQuickMode()">Cancel — I'll fill in details myself</button>
+        </div>
+      </div>
+
+      <!-- ─── STEP 1: Student Info ─── -->
+      <div id="step-1" class="step-panel active">
+        <h2>Student Information</h2>
+        <p class="step-desc">Provide some context about the student. This information stays private and is only used to personalize the plan.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="student-name">Student Name or Initials</label>
+            <input type="text" id="student-name" placeholder="e.g., J.B. or Student A" maxlength="50">
+          </div>
+          <div class="form-group">
+            <label for="student-age">Grade Level / Age</label>
+            <select id="student-age">
+              <option value="">Select...</option>
+              <option value="Pre-K">Pre-K (3-5 years)</option>
+              <option value="Elementary (K-5)">Elementary (K-5)</option>
+              <option value="Middle School (6-8)">Middle School (6-8)</option>
+              <option value="High School (9-12)">High School (9-12)</option>
+              <option value="Transition (18-22)">Transition (18-22)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="student-setting">Primary Setting</label>
+            <select id="student-setting">
+              <option value="">Select...</option>
+              <option value="General Education Classroom">General Education Classroom</option>
+              <option value="Self-Contained Special Education">Self-Contained Special Education</option>
+              <option value="Resource Room">Resource Room</option>
+              <option value="Inclusion / Co-Taught">Inclusion / Co-Taught</option>
+              <option value="Home / Community">Home / Community</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="student-notes">Additional Context <span class="optional">(optional)</span></label>
+            <textarea id="student-notes" rows="3" placeholder="Any relevant background info — IEP, diagnosis, strengths, triggers, what's been tried before..."></textarea>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <div></div>
+          <button class="btn btn-primary" onclick="app.nextStep(1)">Next: Select Behavior →</button>
+        </div>
+      </div>
+
+      <!-- ─── STEP 2: Select Behavior ─── -->
+      <div id="step-2" class="step-panel">
+        <h2>What behavior are you seeing?</h2>
+        <p class="step-desc">Select the primary behavior of concern. You can create additional plans for other behaviors later.</p>
+
+        <div id="behavior-cards" class="card-grid"></div>
+
+        <div class="step-actions">
+          <button class="btn btn-secondary" onclick="app.prevStep(2)">← Back</button>
+          <button class="btn btn-primary" id="btn-step2-next" onclick="app.nextStep(2)" disabled>Next: Identify Function →</button>
+        </div>
+      </div>
+
+      <!-- ─── STEP 3: Identify Function ─── -->
+      <div id="step-3" class="step-panel">
+        <h2>Why is this behavior happening?</h2>
+        <p class="step-desc">Understanding the <strong>function</strong> (the "why") is key to choosing the right intervention. Use the guiding questions below to help determine the most likely function.</p>
+
+        <div id="function-cards" class="card-grid"></div>
+
+        <div id="guide-questions" class="guide-questions hidden">
+          <h3>Guiding Questions</h3>
+          <div id="guide-questions-list"></div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn btn-secondary" onclick="app.prevStep(3)">← Back</button>
+          <button class="btn btn-primary" id="btn-step3-next" onclick="app.nextStep(3)" disabled>Generate Intervention Plan →</button>
+        </div>
+      </div>
+
+      <!-- ─── STEP 4: Generated Plan ─── -->
+      <div id="step-4" class="step-panel">
+        <div class="plan-header">
+          <h2>Intervention Plan</h2>
+          <div class="plan-actions-top">
+            <button class="btn btn-secondary btn-sm" onclick="app.printPlan()">🖨️ Print Plan</button>
+            <button class="btn btn-secondary btn-sm" onclick="app.startOver()">Start New Plan</button>
+          </div>
+        </div>
+
+        <div id="plan-output" class="plan-output">
+          <!-- Generated dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════════ -->
+    <!-- SECTION: INTERVENTION BANK BROWSER      -->
+    <!-- ════════════════════════════════════════ -->
+    <section id="section-bank" class="section">
+      <h2>Intervention Bank</h2>
+      <p class="step-desc">Browse all interventions organized by behavior, function, and tier. Use the filters below to narrow your search.</p>
+
+      <div class="bank-filters">
+        <div class="form-group">
+          <label for="bank-behavior">Behavior</label>
+          <select id="bank-behavior" onchange="app.filterBank()">
+            <option value="all">All Behaviors</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bank-function">Function</label>
+          <select id="bank-function" onchange="app.filterBank()">
+            <option value="all">All Functions</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bank-tier">Tier</label>
+          <select id="bank-tier" onchange="app.filterBank()">
+            <option value="all">All Tiers</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bank-actions">
+        <button class="btn btn-secondary btn-sm" onclick="app.printBank()">🖨️ Print Filtered Results</button>
+        <span id="bank-count" class="bank-count"></span>
+      </div>
+
+      <div id="bank-results" class="bank-results"></div>
+    </section>
+
+  </main>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="app-footer">
+    <p>BehaviorBridge is an educational planning tool. Interventions should be implemented under the guidance of qualified professionals (BCBA, school psychologist, special education team). Always consider the individual needs of each student.</p>
+  </footer>
+
+  <!-- ─── PRINT-ONLY CONTENT ─── -->
+  <div id="print-header" class="print-only">
+    <h1>🌉 BehaviorBridge — Intervention Plan</h1>
+    <p>Generated on <span id="print-date"></span></p>
+    <hr>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
